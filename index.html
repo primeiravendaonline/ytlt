@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>YouTube Lite — macOS Dark</title>
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --panel: rgba(255, 255, 255, 0.05);
+      --accent: #4f46e5;
+      --text: #e6e6e6;
+      --muted: #9aa0a6;
+      --radius: 12px;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    .window {
+      width: min(1100px, 100%);
+      background: var(--panel);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+    }
+    .titlebar {
+      display: flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 12px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .traffic {
+      display: flex;
+      gap: 8px;
+    }
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+    .url-bar {
+      flex: 1;
+      margin-left: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.85rem;
+      color: var(--muted);
+      border: none;
+      outline: none;
+    }
+    .content { padding: 16px; }
+    .yt-lite {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #000;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: var(--radius);
+    }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <div class="titlebar">
+      <div class="traffic">
+        <div class="dot red"></div>
+        <div class="dot yellow"></div>
+        <div class="dot green"></div>
+      </div>
+      <input id="urlInput" class="url-bar" type="text" placeholder="Cole o link do YouTube aqui e pressione Enter" />
+    </div>
+    <div class="content">
+      <div class="yt-lite">
+        <iframe id="ytFrame" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const input = document.getElementById('urlInput');
+      const frame = document.getElementById('ytFrame');
+
+      function extractVideoId(url) {
+        try {
+          const u = new URL(url);
+          if (u.hostname.includes('youtube.com')) {
+            return u.searchParams.get('v');
+          } else if (u.hostname.includes('youtu.be')) {
+            return u.pathname.slice(1);
+          }
+        } catch {}
+        return null;
+      }
+
+      input.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          const videoId = extractVideoId(input.value.trim());
+          if (videoId) {
+            frame.src = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1&playsinline=1&autoplay=1`;
+          } else {
+            alert('Insira um link válido do YouTube.');
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
